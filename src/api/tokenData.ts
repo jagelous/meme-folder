@@ -83,39 +83,58 @@ export async function fetchTokenData(mintAddress: string): Promise<TokenData> {
   };
 }
 
+const JUPITER_LOGO_URL = 'https://statics.jup.ag/tokens/solana';
+
 function parseTokenInfo(
   dexData: DexScreenerResponse | DexScreenerPair[],
   mintAddress: string
 ): TokenInfo {
   // DexScreener returns array directly, not { pairs: [...] }
   const pairs = Array.isArray(dexData) ? dexData : dexData?.pairs ?? [];
+  const mintLower = mintAddress.toLowerCase();
+
   if (!pairs.length) {
     return {
       name: 'Token',
       symbol: 'TOKEN',
-      logo: null,
+      logo: `${JUPITER_LOGO_URL}/${mintAddress}.png`,
       priceUsd: 0,
       priceChange24h: 0,
     };
   }
 
-  const pair = pairs[0];
-  const mintLower = mintAddress.toLowerCase();
-  const ourToken =
-    pair.baseToken?.address?.toLowerCase() === mintLower
+  let pair = pairs[0];
+  let ourToken =
+    pair?.baseToken?.address?.toLowerCase() === mintLower
       ? pair.baseToken
-      : pair.quoteToken?.address?.toLowerCase() === mintLower
+      : pair?.quoteToken?.address?.toLowerCase() === mintLower
         ? pair.quoteToken
-        : pair.baseToken;
+        : pair?.baseToken;
 
-  const logo = pair.info?.imageUrl ?? ourToken?.logoURI ?? null;
-  const priceChange = pair.priceChange?.h24 ?? pair.priceChange?.h6 ?? 0;
+  // Prefer pair where our token is baseToken so info.imageUrl is our token's logo
+  if (pairs.length > 1) {
+    const basePair = pairs.find(
+      (p) => p.baseToken?.address?.toLowerCase() === mintLower
+    );
+    if (basePair) {
+      pair = basePair;
+      ourToken = basePair.baseToken;
+    }
+  }
+
+  let logo: string | null =
+    pair?.info?.imageUrl ?? (ourToken as { logoURI?: string })?.logoURI ?? null;
+  if (!logo) {
+    logo = `${JUPITER_LOGO_URL}/${mintAddress}.png`;
+  }
+
+  const priceChange = pair?.priceChange?.h24 ?? pair?.priceChange?.h6 ?? 0;
 
   return {
     name: ourToken?.name ?? 'Unknown',
     symbol: ourToken?.symbol ?? '???',
     logo: logo || null,
-    priceUsd: parseFloat(pair.priceUsd ?? '0') || 0,
+    priceUsd: parseFloat(pair?.priceUsd ?? '0') || 0,
     priceChange24h: parseFloat(String(priceChange)) || 0,
   };
 }

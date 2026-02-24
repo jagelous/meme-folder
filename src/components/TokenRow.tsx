@@ -42,7 +42,7 @@ export function TokenRow({
           <img
             src={logo!}
             alt={symbol}
-            className="h-11 w-11 rounded-full object-cover bg-phantom-tertiary"
+            className="h-11 w-11 rounded-full object-contain bg-phantom-tertiary p-0.5"
             onError={() => setImgError(true)}
           />
         ) : (
@@ -92,7 +92,7 @@ export function TokenRow({
             isNegative ? "text-phantom-red" : "text-phantom-green"
           }`}
         >
-          {(change >= 0 ? "+" : "") + formatPercent(change)}
+          {formatPercent(change)}
         </div>
       </div>
     </div>
