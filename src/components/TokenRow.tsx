@@ -3,8 +3,8 @@
  * Matches Phantom wallet layout: logo, name, amount, USD value, portfolio change.
  */
 
-import { useState } from 'react';
-import { formatUsd, formatPercent, shortenAddress } from '@/lib/formatters';
+import { useState } from "react";
+import { formatUsd, formatPercent, shortenAddress } from "@/lib/formatters";
 
 interface TokenRowProps {
   symbol: string;
@@ -63,7 +63,11 @@ export function TokenRow({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 font-semibold">
           {symbol}
-          <svg className="h-4 w-4 shrink-0 text-phantom-purple" viewBox="0 0 24 24" fill="currentColor">
+          <svg
+            className="h-4 w-4 shrink-0 text-phantom-purple"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
             <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
           </svg>
         </div>
@@ -85,10 +89,10 @@ export function TokenRow({
         <div className="font-semibold">{formatUsd(usdValue)}</div>
         <div
           className={`text-sm ${
-            isNegative ? 'text-phantom-red' : 'text-phantom-green'
+            isNegative ? "text-phantom-red" : "text-phantom-green"
           }`}
         >
-          {(change >= 0 ? '+' : '') + formatPercent(change)}
+          {(change >= 0 ? "+" : "") + formatPercent(change)}
         </div>
       </div>
     </div>
