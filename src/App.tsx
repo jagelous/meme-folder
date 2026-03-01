@@ -18,12 +18,16 @@ import {
   HomeIcon,
   ClockIcon,
   PerpsIcon,
+  NoCollectiblesIcon,
 } from './components/Icons';
 
 const SOLANA_ADDRESS_MIN = 32;
 const SOLANA_ADDRESS_MAX = 44;
 
+type TabId = 'tokens' | 'collectibles';
+
 export default function App() {
+  const [activeTab, setActiveTab] = useState<TabId>('tokens');
   const [modalOpen, setModalOpen] = useState(false);
   const [contractInput, setContractInput] = useState('');
   const [error, setError] = useState('');
@@ -174,14 +178,30 @@ export default function App() {
             </div>
           </section>
 
-          {/* Tokens – Phantom style */}
+          {/* Tokens / Collectibles tabs – Phantom style */}
           <section>
             <div className="mb-4 flex items-center gap-6">
-              <span className="text-base font-semibold">Tokens</span>
-              <span className="text-base font-semibold text-gray-500">Collectibles</span>
+              <button
+                onClick={() => setActiveTab('tokens')}
+                className={`text-base font-semibold transition-colors ${
+                  activeTab === 'tokens' ? 'text-white' : 'text-gray-500 hover:text-gray-400'
+                }`}
+              >
+                Tokens
+              </button>
+              <button
+                onClick={() => setActiveTab('collectibles')}
+                className={`text-base font-semibold transition-colors ${
+                  activeTab === 'collectibles' ? 'text-white' : 'text-gray-500 hover:text-gray-400'
+                }`}
+              >
+                Collectibles
+              </button>
               <span className="ml-auto cursor-pointer text-lg text-gray-500">⋯</span>
             </div>
 
+            {activeTab === 'tokens' && (
+            <>
             <div className="mb-4 rounded-xl border border-white/5 bg-phantom-card p-4">
               <label className="mb-2 block text-sm text-gray-400">
                 Meme coin contract address
@@ -237,6 +257,18 @@ export default function App() {
                   change={item.change}
                 />
               ))}
+            </>
+            )}
+
+            {activeTab === 'collectibles' && (
+              <div className="flex flex-col items-center justify-center py-16">
+                <NoCollectiblesIcon className="mb-6 w-[91px] h-[91px]" />
+                <p className="mb-2 text-lg font-semibold">No collectibles found</p>
+                <p className="text-sm text-gray-400">
+                  Buy or transfer a collectible to start building your collection
+                </p>
+              </div>
+            )}
           </section>
         </main>
 
